@@ -20,7 +20,7 @@ Run them with `python -m pytest`. There are 53 tests. Those that need a graphics
 
 | What | How | Success | Req. | Status |
 | --- | --- | --- | --- | --- |
-| CPU engine | The Ex1 engine and ours on the valid planes of `planes.csv`, and on four planes of the large scan | At least 99% equal pixels | R7 | Passed |
+| CPU engine | The Ex1 engine and ours on the valid planes of `planes.csv`, and on five planes of the large scan | At least 99% equal pixels | R7 | Passed |
 | OpenCL engine | Against our CPU engine, which equals Java in the row above | The same | R7 | Passed |
 | CUDA engine | `scripts/compare_engines.py` on an NVIDIA card | The same | R2, R7 | Not tested yet |
 

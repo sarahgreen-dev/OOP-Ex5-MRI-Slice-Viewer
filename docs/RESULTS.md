@@ -18,9 +18,9 @@ Computer A, 31 December 2026. Each plane was compared once.
 | Compared | Scan | Planes | Equal pixels |
 | --- | --- | --- | --- |
 | CPU engine with Java | `MRHead.nrrd` | The 4 valid planes of `planes.csv` | 100% |
-| CPU engine with Java | Large scan | 4 planes | 100% |
+| CPU engine with Java | Large scan | The 5 planes of section 2 | 100% |
 | OpenCL engine with our CPU engine | `MRHead.nrrd` | The 4 valid planes of `planes.csv` | 100% |
-| OpenCL engine with our CPU engine | Large scan | 5 planes | 99.92–100% |
+| OpenCL engine with our CPU engine | Large scan | The 5 planes of section 2 | 99.92–100% |
 | CUDA engine | | | Not measured yet |
 
 The fifth plane of `planes.csv` is invalid, and both Java and our server refuse it. The [design document](DESIGN.md) explains why OpenCL can differ in a few pixels.
@@ -29,21 +29,30 @@ The fifth plane of `planes.csv` is invalid, and both Java and our server refuse 
 
 Computing only: no image file and no network.
 
-### CPU and OpenCL
+### Java, CPU and OpenCL on the same computer
 
-Computer A, large scan, full images, median of 20 repeats after 5 warm-up slices. To repeat: `python scripts/compare_engines.py`.
+Computer A, 31 December 2026, large scan, full images. We ran the comparison twice, and the table shows the median of each run.
 
-| Slice | Image | CPU | OpenCL | CUDA |
-| --- | --- | --- | --- | --- |
-| Straight z | 640×880 | 65.6 ms | 3.4 ms | Not measured yet |
-| Straight y | 640×880 | 67.3 ms | 3.0 ms | Not measured yet |
-| Straight x | 880×880 | 99.5 ms | 5.5 ms | Not measured yet |
-| Tilted 30° | 880×881 | 92.4 ms | 4.4 ms | Not measured yet |
-| Tilted 45° | 880×880 | 86.8 ms | 4.0 ms | Not measured yet |
+- Our engines: 20 repeats after 5 warm-up slices.
+- Java, the Ex1 engine with one thread: 300 repeats after 300 warm-up slices.
+- To repeat: `python scripts/compare_engines.py --repeat 20 --java ../OOP-Ex1-3D-Volume-Projection`
 
-OpenCL is about 20 times faster than **our** CPU engine, which is slow because it is written in Python. This does not mean that it is 20 times faster than any CPU program.
+| Slice | Image | Java | Our CPU engine | OpenCL | CUDA |
+| --- | --- | --- | --- | --- | --- |
+| Straight z | 640×880 | 2.6 / 2.0 ms | 66 / 75 ms | 4.6 / 4.3 ms | Not measured yet |
+| Straight y | 640×880 | 3.5 / 1.9 ms | 58 / 82 ms | 3.0 / 4.2 ms | Not measured yet |
+| Straight x | 880×880 | 16.1 / 15.9 ms | 77 / 95 ms | 4.9 / 6.7 ms | Not measured yet |
+| Tilted 30° | 880×881 | 2.3 / 2.1 ms | 70 / 80 ms | 4.6 / 4.5 ms | Not measured yet |
+| Tilted 45° | 880×880 | 2.5 / 2.3 ms | 67 / 76 ms | 4.0 / 3.6 ms | Not measured yet |
 
-### Java
+**What we see:**
+
+- OpenCL is about 14 to 21 times faster than **our** CPU engine, which is slow because it is written in Python.
+- Java is faster than OpenCL on this built-in graphics card in most of these slices. OpenCL is faster on straight x.
+- The OpenCL time includes sending the plane to the card and getting the image back.
+- The runs differ, so small differences between engines are not important.
+
+### Java on another computer
 
 Computer B, a volume of 500×500×500 random bytes, one thread, median of 1000 repeats after 1000 warm-up slices. Measured by Nerya; the full report is `docs/JAVA_BENCHMARK.md` on the branch [`nerya-cuda`](https://github.com/sarahgreen-dev/OOP-Ex5-MRI-Slice-Viewer/blob/nerya-cuda/docs/JAVA_BENCHMARK.md).
 
@@ -53,7 +62,7 @@ Computer B, a volume of 500×500×500 random bytes, one thread, median of 1000 r
 | Straight y | 499×499 | 0.84 ms |
 | Tilted 45° | 499×538 | 0.93 ms |
 
-**Do not compare this table directly with the one above:** the computer, the volume and the image sizes are different. Java on Computer A with the large scan: Not measured yet.
+**Do not compare this table directly with the one above:** the computer, the volume and the image sizes are different.
 
 ## 3. On a phone
 

@@ -88,3 +88,12 @@ Each of us logs her own work. Nerya's entries will be merged into this file at t
 - **The AI did:** wrote `docs/TEST_PLAN.md` and `docs/RESULTS.md`, and moved the measurements there from the README and the design document. No code was changed.
 - **How it was checked:** the numbers were compared with our earlier measurements and with Nerya's report, the links were checked, and the automated tests and the lost-connection message were run again.
 - **Approved by:** Sarah
+
+## 11 · 31 December 2026 · Java on the same computer
+
+- **Tool:** Claude Code (Claude Opus 5.6)
+- **We asked for:** a fair comparison: the Ex1 Java engine, our CPU engine and OpenCL on one computer, with the same scan and planes.
+- **The AI did:** added `scripts/JavaBenchmark.java` and the option `--java` to `scripts/compare_engines.py`. The Ex1 project was not changed.
+- **How it was checked:** on all five planes the Java image and our CPU image had the same checksum. The comparison was run twice, and both results are shown.
+- **Result:** Java was faster than OpenCL on this computer in most slices.
+- **Approved by:** Sarah
