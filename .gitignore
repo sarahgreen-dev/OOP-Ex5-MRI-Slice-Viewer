@@ -1,0 +1,9 @@
+# Scans are large: we keep only the script that downloads them
+*.nrrd
+*.nii
+*.nii.gz
+*.part
+data/
+
+__pycache__/
+*.pdf

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR · חיתוך MRI</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #14171a;
+         color: #e8eaed; font: 20px/1.5 system-ui, sans-serif; text-align: center; }
+  main { padding: 16px; }
+  h1 { font-size: 32px; margin: 0 0 16px; }
+  img { width: min(60vh, 85vw); height: min(60vh, 85vw); display: block; margin: 0 auto; border-radius: 8px; }
+  [hidden] { display: none; }
+  #url { display: block; margin: 16px 0 4px; font-size: 28px; color: #ffd479; overflow-wrap: anywhere; }
+  p { margin: 0; color: #a5adb5; }
+  #message { color: #ff9e8f; }
+</style>
+</head>
+<body>
+<main>
+  <h1>סרקו וחתכו את הסריקה בטלפון</h1>
+  <div id="code" hidden>
+    <img id="qr" alt="קוד QR לכתובת הדף">
+    <span id="url" dir="ltr"></span>
+    <p id="wifi">הטלפון צריך להיות באותה רשת Wi-Fi של המחשב</p>
+  </div>
+  <div id="message" role="status">טוען…</div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const REASONS = {
+  "no-network": "המחשב לא מחובר לרשת. הקוד יופיע כשהוא יתחבר.",
+  "only-this-computer": "השרת פתוח רק למחשב הזה. יש להפעיל אותו עם ‎--host 0.0.0.0",
+};
+
+function show(answer, message) {
+  $("code").hidden = !answer;         // never leave an old code on the screen
+  $("message").textContent = message;
+  if (!answer || $("url").textContent === answer.url) return;
+  $("url").textContent = answer.url;
+  $("qr").src = answer.qr;
+  $("wifi").hidden = answer.url.startsWith("https:");     // a cloud address works from any network
+}
+
+// The address changes when the computer moves to another network, so we keep asking.
+async function check() {
+  const abort = new AbortController(), timeout = setTimeout(() => abort.abort(), 5000);
+  try {
+    const response = await fetch("/api/address", { signal: abort.signal });
+    const answer = await response.json();
+    if (response.ok) show(answer, "");
+    else show(null, REASONS[answer.reason] || answer.error);
+  } catch {
+    show(null, "אין חיבור לשרת. מנסה שוב…");
+  }
+  clearTimeout(timeout);
+  setTimeout(check, 3000);
+}
+check();
+</script>
+</body>
+</html>
