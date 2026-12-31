@@ -34,7 +34,7 @@ class CpuEngine(SliceEngine):
         left = _walk(plane.start1, plane.dir1, h)
         right = _walk(plane.start2, plane.dir2, h)
         across = right - left
-        length = np.sqrt((across * across).sum(axis=0))
+        length = np.sqrt((across * across).sum(axis=0)) / plane.step    # in pixels
         step = np.divide(across, length, out=np.zeros_like(across), where=length >= TINY)
 
         first_column = np.floor(w / 2.0 - length / 2.0 + 0.5).astype(np.int64)

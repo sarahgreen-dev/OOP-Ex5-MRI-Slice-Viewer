@@ -41,7 +41,7 @@ python -m pip install -r requirements.txt
 python -m slicer.server
 ```
 
-Then open http://localhost:8000 on the same computer. The page shows one slice; choose a direction, move the slider to go through the whole head, and drag on the picture (or use the tilt sliders) for a diagonal slice, up to 45° each way.
+Then open http://localhost:8000 on the same computer. The page shows one slice; choose a direction, move the slider to go through the whole head, and drag on the picture (or use the tilt sliders) for a diagonal slice, up to 45° each way. While the plane moves the server sends a small preview; the full image comes when it stops.
 
 | Option | Meaning |
 | --- | --- |

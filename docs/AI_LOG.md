@@ -31,3 +31,11 @@ Each of us logs her own work. Nerya's entries will be merged into this file at t
 - **Changed after our review:** Sarah noticed that the page could not cut diagonally. The AI added two tilt sliders. Five tilted planes, on both scans, were checked with a separate calculation: the angles and sizes were right, and at least 99.99% of the pixels were equal.
 - **Our decision:** Sarah asked for tilting by dragging with a finger or a mouse, and to keep the sliders as a second option. The AI wrote it. It was checked with a mouse and with simulated touch events.
 - **Approved by:** Sarah
+
+## 4 · 31 December 2026 · Smooth dragging
+
+- **Tool:** Claude Code (Claude Opus 5.6)
+- **The problem:** Sarah opened the page on a real phone and saw it jump between images (148 ms to compute, 307 ms in total).
+- **The AI did:** suggested and wrote a small preview while the plane moves, and the full image when it stops. Sarah suggested going below half size, so the longer side of the preview is at most 300 pixels.
+- **How it was checked:** 42 automated tests pass. In a browser on the server's computer, the page went from 4–8 to about 57 images per second. Not yet checked again on the phone.
+- **Approved by:** Sarah

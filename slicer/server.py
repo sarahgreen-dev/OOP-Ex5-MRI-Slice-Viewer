@@ -39,14 +39,16 @@ def create_app(volume, engine):
     async def slice_image(request):
         try:
             body = await request.json()
-            plane = parse_plane(body.get("points") if isinstance(body, dict) else None)
+            if not isinstance(body, dict):
+                body = {}
+            plane = parse_plane(body.get("points"), body.get("step", 1))
         except (json.JSONDecodeError, UnicodeDecodeError, RecursionError):
             return web.json_response({"error": "The request is not valid JSON."}, status=400)
         except PlaneError as error:
             return web.json_response({"error": str(error)}, status=400)
         # The work runs in another thread, so the server can keep answering other clients.
-        png, compute_ms = await asyncio.to_thread(make_png, engine, plane)
-        return web.Response(body=png, content_type="image/png", headers={
+        data, content_type, compute_ms = await asyncio.to_thread(make_image, engine, plane)
+        return web.Response(body=data, content_type=content_type, headers={
             "X-Compute-Ms": f"{compute_ms:.2f}", "Cache-Control": "no-store"})
 
     app = web.Application(client_max_size=4096)     # a plane is only a few numbers
@@ -56,13 +58,16 @@ def create_app(volume, engine):
     return app
 
 
-def make_png(engine, plane):
+def make_image(engine, plane):
     start = time.perf_counter()
     image = engine.slice(plane)
     compute_ms = (time.perf_counter() - start) * 1000
     out = io.BytesIO()
-    Image.fromarray(image).save(out, "PNG", compress_level=1)   # PNG keeps the exact pixels
-    return out.getvalue(), compute_ms
+    if plane.step == 1:
+        Image.fromarray(image).save(out, "PNG", compress_level=1)   # PNG keeps the exact pixels
+        return out.getvalue(), "image/png", compute_ms
+    Image.fromarray(image).save(out, "JPEG", quality=75)    # a preview: small matters more
+    return out.getvalue(), "image/jpeg", compute_ms
 
 
 def main():

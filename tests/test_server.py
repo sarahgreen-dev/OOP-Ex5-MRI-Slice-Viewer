@@ -44,6 +44,18 @@ def test_clients_at_the_same_time_get_their_own_slice():
     with_client(work)
 
 
+def test_preview_is_a_small_jpeg_and_the_full_image_is_png():
+    async def work(client):
+        response = await client.post("/api/slice", json={**layer(2), "step": 2})
+        assert response.status == 200 and response.content_type == "image/jpeg"
+        assert Image.open(io.BytesIO(await response.read())).size == (2, 3)
+        assert (await client.post("/api/slice", json=layer(2))).content_type == "image/png"
+        for step in (0, -1, 17, 1.5, "2", True, None):
+            response = await client.post("/api/slice", json={**layer(2), "step": step})
+            assert response.status == 400 and (await response.json())["error"]
+    with_client(work)
+
+
 def test_bad_requests_get_a_reason_and_the_server_keeps_running():
     async def work(client):
         for data in (b"", b"hello", b"\xff\xfe", b"[]", b"{}", b'{"points": [[NaN,0,0],[1,0,0],[0,1,0]]}'):

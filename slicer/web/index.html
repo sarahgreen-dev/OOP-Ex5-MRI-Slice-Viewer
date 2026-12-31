@@ -60,6 +60,8 @@
   <div id="message" role="status">טוען…</div>
   <footer>
     <div id="details"></div>
+    <div id="previewTime"></div>
+    <div id="fullTime"></div>
     <div>להדגמה בלבד, לא לשימוש רפואי</div>
   </footer>
 </main>
@@ -80,7 +82,13 @@ const LABELS = [["שמאל", "ימין"], ["אחור", "קדימה"], ["למטה
 
 let info, view = "axial";
 let offset = 0;                         // how far the plane is from the middle of the scan, in mm
-let busy = false, waiting = false;      // is a request running, and did the slider move since?
+
+// While the plane moves we ask for a small preview, and for the full image when it stops.
+const PREVIEW_PIXELS = 300;             // the longer side of the preview is about this long
+const STOPPED_AFTER = 150;              // no movement for this many ms means that it stopped
+let running = null;                     // the request that runs now
+let wanted = null;                      // what to ask for next: "preview", "full" or nothing
+let stopTimer, previewTime = "";
 
 // The voxel axis that goes along a body direction, whether it goes the same way, and its mm.
 function voxelAxis(bodyAxis) {
@@ -183,27 +191,41 @@ function showSliders() {
   for (const id of ["tiltDown", "tiltAcross"]) $(id + "Text").textContent = $(id).value + "°";
 }
 
-// Only one request runs at a time. If a slider moved meanwhile, ask once more for the
-// newest position, so old positions are never computed.
-async function update() {
+function update() {
   showSliders();
-  if (busy) { waiting = true; return; }
-  busy = true;
-  do {
-    waiting = false;
-    await loadSlice();
-  } while (waiting);
-  busy = false;
+  clearTimeout(stopTimer);
+  stopTimer = setTimeout(() => request("full"), STOPPED_AFTER);
+  request("preview");
 }
 
-async function loadSlice() {
+// Only one request runs at a time. If the plane moved meanwhile, ask once more for the
+// newest position, so old positions are never computed.
+async function request(quality) {
+  wanted = quality;
+  if (running) {
+    // Moving again: do not wait for a full image that is already old.
+    if (running.quality === "full") { running.replaced = true; running.abort.abort(); }
+    return;
+  }
+  while (wanted) {
+    running = { quality: wanted, abort: new AbortController(), replaced: false };
+    wanted = null;
+    await loadSlice(running);
+  }
+  running = null;
+}
+
+async function loadSlice(current) {
   const start = performance.now(), plane = currentPlane(), { across, down } = plane;
+  const preview = current.quality === "preview";
+  const step = preview ? Math.min(16, Math.ceil(Math.max(across.count, down.count) / PREVIEW_PIXELS)) : 1;
+  const timeout = setTimeout(() => current.abort.abort(), 10000);
   try {
     const response = await fetch("/api/slice", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ points: planePoints(plane) }),
-      signal: AbortSignal.timeout(10000),
+      body: JSON.stringify({ points: planePoints(plane), step }),
+      signal: current.abort.signal,
     });
     if (!response.ok) {
       const problem = await response.json().catch(() => ({}));
@@ -220,14 +242,20 @@ async function loadSlice() {
     image.hidden = false;
     $("message").textContent = "";
     const compute = Number(response.headers.get("X-Compute-Ms"));
+    const times = `חישוב ${compute.toFixed(0)} מ"ש · סה"כ ${(performance.now() - start).toFixed(0)} מ"ש · ` +
+      `${Math.round(blob.size / 1000)}KB`;
+    if (preview) previewTime = times;
     $("details").textContent = `${info.name} · ${info.sizes.join("×")} · ` +
-      `${Math.round(info.memoryBytes / 1e6)}MB בשרת · מנוע: ${info.engine} · ` +
-      `חישוב ${compute.toFixed(0)} מ"ש · סה"כ ${(performance.now() - start).toFixed(0)} מ"ש · ` +
-      `תמונה ${Math.round(blob.size / 1000)}KB`;
+      `${Math.round(info.memoryBytes / 1e6)}MB בשרת · מנוע: ${info.engine}`;
+    $("previewTime").textContent = "בתנועה: " + previewTime;
+    if (!preview) $("fullTime").textContent = "בעצירה: " + times;
   } catch {
+    if (current.replaced) return;
     $("message").textContent = "אין חיבור לשרת. מנסה שוב…";
     await new Promise(done => setTimeout(done, 2000));
-    waiting = true;
+    wanted = wanted || current.quality;
+  } finally {
+    clearTimeout(timeout);
   }
 }
 

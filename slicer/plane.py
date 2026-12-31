@@ -7,6 +7,7 @@ from slicer.errors import PlaneError
 EPS = 0.001             # allowed difference between lengths that should be equal
 TINY = 1e-9             # shorter than this counts as zero
 MAX_OUTPUT = 4096       # largest image side, in pixels
+MAX_STEP = 16
 
 
 @dataclass(frozen=True)
@@ -15,19 +16,25 @@ class Plane:
     height: int
     start1: tuple       # where side 1 and side 2 start
     start2: tuple
-    dir1: tuple         # one step down along each side
+    dir1: tuple         # from one image row to the next, along each side
     dir2: tuple
+    step: int = 1       # distance between pixels, in voxels. 1 is the full image, as in Ex1
 
 
-def parse_plane(points):
-    """Make a Plane from [a, b, c] or [a1, a2, b, c], where each point is [x, y, z]."""
+def parse_plane(points, step=1):
+    """Make a Plane from [a, b, c] or [a1, a2, b, c], where each point is [x, y, z].
+
+    With step=3, only every third pixel in every third row is computed: a small, fast image.
+    """
+    if type(step) is not int or not 1 <= step <= MAX_STEP:
+        raise PlaneError(f"The step must be a whole number from 1 to {MAX_STEP}.")
     if not isinstance(points, list) or len(points) not in (3, 4):
         raise PlaneError("A plane needs 3 or 4 points.")
     points = [_point(p) for p in points]
     if len(points) == 3:
         a, b, c = points
-        return _make_plane(a, a, b, c)      # a triangle: both sides start at the same point
-    return _make_plane(*points)
+        return _make_plane(a, a, b, c, step)      # a triangle: both sides start at the same point
+    return _make_plane(*points, step)
 
 
 def _point(p):
@@ -46,7 +53,7 @@ def _point(p):
     return p
 
 
-def _make_plane(a1, a2, b, c):
+def _make_plane(a1, a2, b, c, step):
     leg1, leg2 = _length(_sub(b, a1)), _length(_sub(c, a2))
     top, bottom = _length(_sub(a2, a1)), _length(_sub(c, b))
     if not (leg1 <= MAX_OUTPUT and leg2 <= MAX_OUTPUT and bottom <= MAX_OUTPUT):
@@ -65,10 +72,11 @@ def _make_plane(a1, a2, b, c):
         raise PlaneError("The four points are not on one plane.")
 
     return Plane(
-        width=max(1, math.ceil(bottom)), height=max(1, math.ceil(leg1)),
+        width=max(1, math.ceil(bottom / step)), height=max(1, math.ceil(leg1 / step)),
         start1=a1, start2=a2,
-        dir1=tuple(n / leg1 for n in _sub(b, a1)),
-        dir2=tuple(n / leg2 for n in _sub(c, a2)),
+        dir1=tuple(n / leg1 * step for n in _sub(b, a1)),
+        dir2=tuple(n / leg2 * step for n in _sub(c, a2)),
+        step=step,
     )
 
 

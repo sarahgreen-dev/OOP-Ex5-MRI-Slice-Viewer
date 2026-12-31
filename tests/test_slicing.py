@@ -50,6 +50,15 @@ def test_straight_slice_is_a_layer_of_the_volume():
     assert image.tolist() == layer.tolist()
 
 
+def test_step_keeps_every_third_pixel_of_the_full_image():
+    volume = make_volume((30, 25, 20))
+    points = [[0, -1, 3], [30, -1, 3], [0, 23, 10], [30, 23, 10]]      # a tilted plane
+    full = CpuEngine(volume).slice(parse_plane(points))
+    small = CpuEngine(volume).slice(parse_plane(points, step=3))
+    same = full[2::3, ::3]     # the small image may have one more row, past the edge
+    assert same.any() and small[:len(same)].tolist() == same.tolist() and len(small) - len(same) <= 1
+
+
 def test_plane_outside_the_volume_is_black():
     assert not cut([[0, -1, 50], [4, -1, 50], [0, 4, 50], [4, 4, 50]]).any()
 
