@@ -134,8 +134,10 @@ The [design document](docs/DESIGN.md) explains how the code is organised. Run th
 
 ## Data credit
 
-Lüsebrink, F., Sciarra, A., Mattern, H., Yakupov, R. & Speck, O. T1-weighted in vivo human whole brain MRI dataset with an ultrahigh isotropic resolution of 250 μm. *Scientific Data* 4, 170032 (2017). [doi:10.1038/sdata.2017.32](https://doi.org/10.1038/sdata.2017.32)
+**Large scan:** Lüsebrink, F., Sciarra, A., Mattern, H., Yakupov, R. & Speck, O. T1-weighted in vivo human whole brain MRI dataset with an ultrahigh isotropic resolution of 250 μm. *Scientific Data* 4, 170032 (2017). [doi:10.1038/sdata.2017.32](https://doi.org/10.1038/sdata.2017.32)
 
 - **Original data:** [Dryad, doi:10.5061/dryad.38s74](https://doi.org/10.5061/dryad.38s74), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 - **The file we download:** an 8-bit version from the public OSF project [Human Brain 250µm](https://osf.io/2c2fx/). That project says its data came from Dryad, but does not state a licence of its own.
 - **Our change:** we converted the file from NIfTI to NRRD. The voxel values are unchanged.
+
+**Small scan:** `MRHead.nrrd` is a sample data set of [3D Slicer](https://www.slicer.org/). According to its [SampleData module](https://github.com/Slicer/Slicer/blob/main/Modules/Scripted/SampleData/SampleData.py), it was donated by the person in the scan, to be used without any restrictions. We use the copy we received with the Ex1 assignment. Its checksum is different from the one listed in that module.

@@ -114,4 +114,3 @@ The large scan is not stored in Git, only the script that downloads and converts
 ## 9. Open questions
 
 1. Which NVIDIA machine will run the CUDA engine?
-2. What are the terms of use of `MRHead.nrrd`, and how should it be credited?
