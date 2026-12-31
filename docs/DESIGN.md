@@ -1,6 +1,6 @@
 # MRI Slice Viewer – Design Document
 
-Companion to the [SRS](SRS.md) · Version 0.1 · 31 December 2026
+Companion to the [SRS](SRS.md) · Tests: [TEST_PLAN](TEST_PLAN.md) · Numbers: [RESULTS](RESULTS.md) · Version 0.1 · 31 December 2026
 
 It describes what is built today: the server, the CPU and OpenCL engines, and the client page. The CUDA engine will be added here when it works.
 
@@ -66,7 +66,7 @@ All of these are our own decisions, unless marked as the lecturer's.
 
 ## 6. Preview while moving
 
-**Problem.** On a real phone every image took 307 ms, and the picture jumped.
+**Problem.** On a real phone the picture jumped from image to image.
 
 **Decision.** While the plane moves, the page asks for a smaller image: the longer side is at most about 300 pixels. For a straight slice of the large scan this is every third pixel in every third row, a ninth of the pixels. After 150 ms without movement it asks for the full image.
 
@@ -74,13 +74,7 @@ All of these are our own decisions, unless marked as the lecturer's.
 - A new image is drawn only after it is fully decoded, and the preview is placed exactly where the full image will be. This avoids a flicker or a jump when the full image arrives.
 - The full image is a PNG, which keeps every pixel. Only full images are compared with Java.
 
-| Measured on 31 December 2026, CPU engine, large scan | Full image | Preview |
-| --- | --- | --- |
-| Phone over home Wi-Fi, computing | 127–148 ms | 10 ms |
-| Phone over home Wi-Fi, total | 221–307 ms | 28 ms |
-| Images per second, in a browser on the server's computer | 4–8 | about 57 |
-
-The server ran on an Intel Core Ultra 5 125U. The phone numbers are single readings from the page, not averages.
+The measurements are in [RESULTS](RESULTS.md#3-on-a-phone).
 
 **Price.** The picture is less sharp while it moves.
 
@@ -91,28 +85,7 @@ The server ran on an Intel Core Ultra 5 125U. The phone numbers are single readi
 - The CPU engine walks along a row by adding a small step again and again, like Java. On the card every pixel computes its own position directly. When a point falls exactly between two voxels, the two ways can round differently.
 - It uses 64-bit numbers like Java, or 32-bit on a card that does not support them.
 
-Measured on 31 December 2026 with `scripts/compare_engines.py`, 20 repeats, large scan. Computing only, on one computer: Intel Core Ultra 5 125U with its built-in Intel Graphics.
-
-| Slice | Image | CPU, median | OpenCL, median | Same pixels |
-| --- | --- | --- | --- | --- |
-| Straight z | 640×880 | 65.6 ms | 3.4 ms | 100% |
-| Straight y | 640×880 | 67.3 ms | 3.0 ms | 100% |
-| Straight x | 880×880 | 99.5 ms | 5.5 ms | 100% |
-| Tilted 30° | 880×881 | 92.4 ms | 4.4 ms | 99.92% |
-| Tilted 45° | 880×880 | 86.8 ms | 4.0 ms | 100% |
-
-On a phone over home Wi-Fi (single readings from the page, not averages):
-
-| | CPU engine | OpenCL engine |
-| --- | --- | --- |
-| Moving, computing | 10 ms | 1 ms |
-| Moving, total | 28 ms | 13 ms |
-| Stopped, computing | 127–148 ms | 10 ms |
-| Stopped, total | 221–307 ms | 113 ms |
-
-**What we learn from it.** With OpenCL, computing is only 10 of the 113 ms. The rest is making the image file, sending it and showing it. So for one user, an even faster engine such as CUDA will probably not feel much faster. We expect its advantage to show with many clients at the same time, and the load test will check this.
-
-The four valid planes of `planes.csv` on `MRHead.nrrd` are also 100% identical. Our CPU engine is slow (section 5), so this table does not show how a graphics card compares with a fast CPU program such as the Java engine.
+The measurements are in [RESULTS](RESULTS.md#2-computing-time).
 
 ## 8. Where errors are caught
 
@@ -127,21 +100,7 @@ The four valid planes of `planes.csv` on `MRHead.nrrd` are also 100% identical. 
 | Request larger than 4096 bytes | `server.py` | Status 413 |
 | The server does not answer | the page | A message, and a new attempt every 2 seconds |
 
-## 9. Tests
-
-Run them with `python -m pytest`.
-
-| File | What it checks |
-| --- | --- |
-| `tests/test_volume.py` | Reading files, and refusing bad ones |
-| `tests/test_slicing.py` | Known slices, random planes against a direct copy of the Ex1 loops, previews, and bad planes |
-| `tests/test_opencl.py` | OpenCL against the CPU engine, 8 threads at the same time, and its errors. Skipped without a graphics card |
-| `tests/test_address.py` | The address for phones, and following a change of network |
-| `tests/test_server.py` | Clients at the same time, image types, and bad requests |
-
-The pages have no automated tests. The client page was checked in a browser and on a phone; the [AI usage log](AI_LOG.md) says how for every step.
-
-## 10. After the course
+## 9. After the course
 
 Today the server runs on one laptop, which is enough for a demo. A permanent service is out of scope, but these are the ways to keep the program in use:
 
@@ -151,7 +110,7 @@ Today the server runs on one laptop, which is enough for a demo. A permanent ser
 | WebGL (planned, R9) | The phone | Small scans, many users | The phone downloads the whole scan |
 | Running it yourself | The user's own computer | People who can install Python. A graphics card is faster, but not required | Installation, and the computer must stay on |
 
-## 11. Known limits
+## 10. Known limits
 
 - The CPU engine is slow for full images of the large scan.
 - The connection has no password. Anyone on the same network can open the page while `--host 0.0.0.0` is used.

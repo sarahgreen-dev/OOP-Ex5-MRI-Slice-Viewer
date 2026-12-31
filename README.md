@@ -7,9 +7,24 @@ It extends our [Ex1 project](https://github.com/sarahgreen-dev/OOP-Ex1-3D-Volume
 
 - [Requirements (SRS)](docs/SRS.md)
 - [Design document](docs/DESIGN.md)
+- [Test plan](docs/TEST_PLAN.md)
+- [Results](docs/RESULTS.md)
 - [AI usage log](docs/AI_LOG.md)
 
 **Who it is for:** students and teachers who want to look inside a head from any angle, on their own phone, without downloading the scan.
+
+## Scope
+
+**In scope:**
+
+- Two scans: the large brain scan, and the small `MRHead.nrrd` from Ex1
+- A server with CPU, OpenCL and CUDA engines
+- Several clients at the same time, who join with a QR code
+- A load test, and a comparison with WebGL
+
+The milestones below show which parts already work.
+
+**Out of scope:** medical use, a permanent cloud service and more; see [section 8 of the SRS](docs/SRS.md#8-out-of-scope).
 
 ## Milestones
 
@@ -85,9 +100,11 @@ While you move, the picture is less sharp. The full image comes when you stop.
 | Windows asks about network access | Allow Python on the network you are using |
 | The server does not start | Read the last line in the window; it says why |
 
-## The scan
+## The scans
 
-The scan is too large for GitHub, so `scripts/get_brain_scan.py` downloads and converts it. The files are saved in a folder named `data`, next to the repository. The script checks the file's SHA-256 checksum and then writes `brain_250um.nrrd`.
+**`MRHead.nrrd`** is the small scan from [Ex1](https://github.com/sarahgreen-dev/OOP-Ex1-3D-Volume-Projection/tree/main/data): 256 × 256 × 130 voxels, 9 MB in memory. Use it with `--volume`.
+
+**The large scan** is a real MRI of a human head. It is too large for GitHub, so `scripts/get_brain_scan.py` downloads and converts it. The files are saved in a folder named `data`, next to the repository. The script checks the file's SHA-256 checksum and then writes `brain_250um.nrrd`.
 
 | | |
 | --- | --- |
@@ -106,38 +123,14 @@ python scripts/preview_scan.py ../data/brain_250um.nrrd ../data/preview.png
 
 | Option | Meaning |
 | --- | --- |
-| `--volume scan.nrrd` | Another scan, such as `MRHead.nrrd` from Ex1 |
+| `--volume scan.nrrd` | Which scan to load: the large one (the default) or `MRHead.nrrd` |
 | `--engine opencl` | Compute on a graphics card (Intel, AMD or NVIDIA). Needs `python -m pip install pyopencl`. The default is `cpu` |
 | `--host 0.0.0.0` | Also accept phones on the same network |
 | `--port 8000` | The port |
 
-## How the code is organised
+## For developers
 
-| File | What it does |
-| --- | --- |
-| `slicer/volume.py` | Reads the scan and converts it to gray values 0–255 |
-| `slicer/plane.py` | Checks the plane, with the rules of Ex1 |
-| `slicer/engines.py` | The engine interface, and the CPU engine |
-| `slicer/opencl_engine.py` | The OpenCL engine, for graphics cards |
-| `slicer/address.py` | Finds the address for phones, and makes the QR code |
-| `slicer/server.py` | The web server |
-| `slicer/web/index.html` | The client page |
-| `slicer/web/qr.html` | The page with the QR code |
-
-Run the tests with `python -m pytest`.
-
-## First results
-
-Computing one full slice of the large scan, on a laptop with an Intel Core Ultra 5 125U and its built-in Intel Graphics:
-
-| Engine | Median time |
-| --- | --- |
-| CPU (Python with NumPy) | 66–100 ms |
-| OpenCL (Intel Graphics) | 3–5.5 ms |
-
-**Read this with care.** OpenCL is about 20 times faster than *our* CPU engine, which is slow because it is written in Python. It is not 20 times faster than any CPU program: the Java engine of Ex1 is much faster than our CPU engine. We will measure Java and our engines on the same computer and the same scan.
-
-The details are in the [design document](docs/DESIGN.md). To repeat the measurement: `python scripts/compare_engines.py --engines cpu opencl`.
+The [design document](docs/DESIGN.md) explains how the code is organised. Run the tests with `python -m pytest`.
 
 ## Data credit
 

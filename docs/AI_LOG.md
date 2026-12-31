@@ -80,3 +80,11 @@ Each of us logs her own work. Nerya's entries will be merged into this file at t
 - **How it was checked:** 53 automated tests pass. On the large scan at least 99.92% of the pixels are equal to the CPU engine, and all of them on the valid planes of `planes.csv`. The page was checked in a browser. On Sarah's phone, computing took 1 ms while moving and 10 ms when stopped.
 - **Also:** the AI rewrote the README with step-by-step instructions, as Sarah asked.
 - **Approved by:** Sarah
+
+## 10 · 31 December 2026 · Organising the documents
+
+- **Tool:** Claude Code (Claude Opus 5.6)
+- **We asked for:** few, short and exact documents: a scope section, a test plan and a results page, with every fact in one place only. Sarah wrote the list of documents and the rules.
+- **The AI did:** wrote `docs/TEST_PLAN.md` and `docs/RESULTS.md`, and moved the measurements there from the README and the design document. No code was changed.
+- **How it was checked:** the numbers were compared with our earlier measurements and with Nerya's report, the links were checked, and the automated tests and the lost-connection message were run again.
+- **Approved by:** Sarah

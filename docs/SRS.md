@@ -1,6 +1,6 @@
 # MRI Slice Viewer – SRS
 
-Version 0.1 · 31 December 2026 · Status: draft; the README says what already works
+Version 0.1 · 31 December 2026 · Status: draft; the [README](../README.md#milestones) says what already works
 
 This project extends [Ex1](https://github.com/sarahgreen-dev/OOP-Ex1-3D-Volume-Projection), a Java program that cuts a 2D slice out of a 3D MRI scan.
 Here a server does the cutting, and several phones use it at the same time.
@@ -30,7 +30,7 @@ It is not for doctors or patients, and not for medical decisions.
 ## 2. How it works
 
 1. The server reads an NRRD file once, converts it to gray values 0–255, and keeps it in memory.
-2. The client sends only a plane: 9 or 12 numbers.
+2. The client sends only a plane, which is 9 or 12 numbers, and the image step: 1 for a full image, more for a small preview while the plane moves.
 3. The selected engine computes the slice.
 4. The server sends back only the slice image, never the volume. \[L\]
 
@@ -53,7 +53,7 @@ R1–R8 are the core. R9–R10 start only after R1–R7 work.
 | R9 | A WebGL2 mode in the same page, at least for `MRHead.nrrd` \[D\] | The same plane gives the same image in both modes |
 | R10 | A server / WebGL comparison \[D\] | A table: time to first slice, response time, data downloaded, memory |
 
-An extra, after R1–R7: choosing between a few scans in the page. We start with the two we already have, `MRHead.nrrd` and the large scan. \[D\]
+An extra, after R1–R7: choosing in the page between our two scans, `MRHead.nrrd` and the large scan. \[D\]
 
 ## 4. Rules for computing a slice
 
@@ -66,6 +66,8 @@ All engines follow the same rules, so their images can be compared.
 - **Precision:** Java computes in `double`. A GPU engine may use `float`, so points that fall exactly between two voxels can differ. We count these pixels and report them (R7).
 
 ## 5. Edge cases
+
+The [test plan](TEST_PLAN.md) says which of them were tested.
 
 | Case | Expected behaviour |
 | --- | --- |
@@ -94,17 +96,17 @@ CUDA results are published only if they were measured on a real NVIDIA card.
 
 ## 7. Test data
 
-- `MRHead.nrrd` from Ex1: 256×256×130, signed 16-bit, gzip.
-- `brain_250um.nrrd`: a real MRI of a human head, 640×880×880, unsigned 8-bit, 0.25 mm on every axis. It takes 496 MB in memory and is used for the size and speed tests. Source and credit are in the README.
+- `MRHead.nrrd` from Ex1, for the comparison with Java.
+- `brain_250um.nrrd`, the large scan, for the size and speed tests. Sizes and sources of both are in the [README](../README.md#the-scans).
 - Tiny artificial volumes with known values, so the expected slice can be worked out by hand.
 
-Large volumes are not stored in Git, only the script that creates or prepares them.
+The large scan is not stored in Git, only the script that downloads and converts it.
 
 **Proportions:** we do not stretch `MRHead.nrrd` into a 500×500×500 cube, because that would change the shape of the head. \[D\]
 
 ## 8. Out of scope
 
-- Medical use. The page will say: "For demonstration only, not for medical use".
+- Medical use. The page says: "For demonstration only, not for medical use".
 - A permanent cloud service, user accounts and a database. The [design document](DESIGN.md) describes the options.
 - Interpolation and 3D surface reconstruction.
 - Uploading scans by users.
