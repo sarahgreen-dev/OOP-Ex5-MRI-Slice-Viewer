@@ -21,3 +21,13 @@ Each of us logs her own work. Nerya's entries will be merged into this file at t
 - **How it was checked:** the SHA-256 checksum matches; six voxels are equal in the original file and in the Ex1 Java reader; three slices were drawn.
 - **Our decision:** Sarah chose a real scan instead of the enlarged one that the AI recommended.
 - **Approved by:** Sarah
+
+## 3 · 31 December 2026 · Server with a CPU engine
+
+- **Tool:** Claude Code (Claude Opus 5.6)
+- **We asked for:** a first server with a CPU engine, and a basic client page.
+- **The AI did:** wrote the `slicer` package, the page and the tests.
+- **How it was checked:** 40 automated tests pass. Slices were compared with the Ex1 Java engine: the four valid planes of `planes.csv` on `MRHead.nrrd`, and four planes on the large scan. All pixels were identical, and both programs refused the invalid fifth plane. The page was checked in a desktop browser at phone size, not yet on a real phone.
+- **Changed after our review:** Sarah noticed that the page could not cut diagonally. The AI added two tilt sliders. Five tilted planes, on both scans, were checked with a separate calculation: the angles and sizes were right, and at least 99.99% of the pixels were equal.
+- **Our decision:** Sarah asked for tilting by dragging with a finger or a mouse, and to keep the sliders as a second option. The AI wrote it. It was checked with a mouse and with simulated touch events.
+- **Approved by:** Sarah

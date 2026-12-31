@@ -1,6 +1,6 @@
 # MRI Slice Viewer – SRS
 
-Version 0.1 · 31 December 2026 · Status: draft, nothing here is implemented yet
+Version 0.1 · 31 December 2026 · Status: draft; the README says what already works
 
 This project extends [Ex1](https://github.com/sarahgreen-dev/OOP-Ex1-3D-Volume-Projection), a Java program that cuts a 2D slice out of a 3D MRI scan.
 Here a server does the cutting, and several phones use it at the same time.

@@ -1,7 +1,7 @@
 """Save one picture with three middle slices of an 8-bit NRRD scan, to check its orientation.
 
 Usage:  python scripts/preview_scan.py scan.nrrd preview.png
-Needs Pillow:  python -m pip install pillow
+Needs Pillow:  python -m pip install -r requirements.txt
 
 It expects what get_brain_scan.py writes: raw uint8 voxels, where x grows to the
 person's right, y to the front and z to the top. Any other file is refused.

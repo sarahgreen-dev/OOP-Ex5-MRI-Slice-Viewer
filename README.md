@@ -3,7 +3,7 @@
 A server that cuts 2D slices out of a large 3D MRI scan, for several phones at the same time.
 It extends our [Ex1 project](https://github.com/sarahgreen-dev/OOP-Ex1-3D-Volume-Projection).
 
-**Status:** in progress. The requirements and the scan are ready; the server is next.
+**Status:** in progress. The server works with the CPU engine and a basic page. OpenCL, CUDA, showing the plane inside a cube and the load test come next.
 
 - [Requirements (SRS)](docs/SRS.md)
 - [AI usage log](docs/AI_LOG.md)
@@ -30,9 +30,37 @@ The files are saved in a folder named `data`, next to the repository. The script
 To see three slices and check the orientation:
 
 ```
-python -m pip install pillow
+python -m pip install -r requirements.txt
 python scripts/preview_scan.py ../data/brain_250um.nrrd ../data/preview.png
 ```
+
+## Run the server
+
+```
+python -m pip install -r requirements.txt
+python -m slicer.server
+```
+
+Then open http://localhost:8000 on the same computer. The page shows one slice; choose a direction, move the slider to go through the whole head, and drag on the picture (or use the tilt sliders) for a diagonal slice, up to 45° each way.
+
+| Option | Meaning |
+| --- | --- |
+| `--volume scan.nrrd` | Another scan, such as `MRHead.nrrd` from Ex1 |
+| `--engine cpu` | The engine; only `cpu` exists so far |
+| `--host 0.0.0.0` | Also accept phones on the same network |
+| `--port 8000` | The port |
+
+## How the code is organised
+
+| File | What it does |
+| --- | --- |
+| `slicer/volume.py` | Reads the scan and converts it to gray values 0–255 |
+| `slicer/plane.py` | Checks the plane, with the rules of Ex1 |
+| `slicer/engines.py` | The engine interface, and the CPU engine |
+| `slicer/server.py` | The web server |
+| `slicer/web/index.html` | The client page |
+
+Run the tests with `python -m pytest`.
 
 ## Data credit
 
