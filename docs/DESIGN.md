@@ -31,14 +31,18 @@ Every slice:       page: sliders or drag --> 4 corners of the plane
 | `slicer/plane.py` | Checks a plane with the rules of Ex1. A `Plane` that exists is valid | `parse_plane(points, step)`, `Plane` |
 | `slicer/engines.py` | The engine interface and the CPU engine | `SliceEngine`, `CpuEngine`, `create_engine` |
 | `slicer/server.py` | The web server and its command-line options | `create_app`, `main` |
-| `slicer/errors.py` | The three errors: bad file, bad plane, missing engine | `VolumeError`, `PlaneError`, `EngineError` |
+| `slicer/address.py` | Finds the address that phones should open, and draws it as a QR code | `phone_url`, `network_address`, `qr_image` |
+| `slicer/errors.py` | The errors we expect: bad file, bad plane, missing engine, no address for phones | `VolumeError`, `PlaneError`, `EngineError`, `AddressError` |
 | `slicer/web/index.html` | The client page: controls, dragging, the picture and the cube | |
+| `slicer/web/qr.html` | The QR code, for the computer's screen | |
 
 ## 4. The requests
 
 | Request | Answer |
 | --- | --- |
 | `GET /` | The page |
+| `GET /qr` | The page with the QR code |
+| `GET /api/address` | The address for phones, and its QR code as an SVG picture |
 | `GET /api/info` | Name, sizes, directions and memory of the scan, and the engine name |
 | `POST /api/slice` with `{"points": [...], "step": 1}` | The slice. The header `X-Compute-Ms` holds the computing time |
 
@@ -56,6 +60,7 @@ All of these are our own decisions, unless marked as the lecturer's.
 - **Only the newest position is requested.** The page runs one request at a time, so old positions do not wait in a queue.
 - **A small preview while moving.** See section 6.
 - **The page computes the corners of the plane.** The server treats straight and tilted planes the same way.
+- **The QR code follows the network.** The computer's address changes when it moves to another Wi-Fi or a hotspot. The QR page asks for the address every 3 seconds, and hides the code when there is no network, so nobody scans an old one.
 - **The phone draws the cube.** It already has the plane and the picture, so the server does no extra work.
 
 ## 6. Preview while moving
@@ -84,6 +89,7 @@ The server ran on an Intel Core Ultra 5 125U. The phone numbers are single readi
 | Bad, truncated or unsupported scan file | `volume.py` | The server does not start, and says why |
 | Engine that does not exist | `engines.py` | The server does not start, and lists the available engines |
 | Bad plane or bad `step` | `plane.py` | Status 400 with the reason |
+| No network, or a server that accepts only its own computer | `address.py` | The QR page explains the problem instead of showing a code |
 | Text that is not JSON | `server.py` | Status 400 with the reason |
 | Request larger than 4096 bytes | `server.py` | Status 413 |
 | The server does not answer | the page | A message, and a new attempt every 2 seconds |
@@ -96,9 +102,10 @@ Run them with `python -m pytest`.
 | --- | --- |
 | `tests/test_volume.py` | Reading files, and refusing bad ones |
 | `tests/test_slicing.py` | Known slices, random planes against a direct copy of the Ex1 loops, previews, and bad planes |
+| `tests/test_address.py` | The address for phones, and following a change of network |
 | `tests/test_server.py` | Clients at the same time, image types, and bad requests |
 
-The page has no automated tests. It was checked in a browser and on a phone; the [AI usage log](AI_LOG.md) says how for every step.
+The pages have no automated tests. The client page was checked in a browser and on a phone; the [AI usage log](AI_LOG.md) says how for every step.
 
 ## 9. Known limits
 

@@ -1,4 +1,5 @@
 numpy
 aiohttp
 pillow
+segno
 pytest

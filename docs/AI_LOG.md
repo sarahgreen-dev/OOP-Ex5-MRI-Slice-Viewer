@@ -55,3 +55,11 @@ Each of us logs her own work. Nerya's entries will be merged into this file at t
 - **The AI did:** wrote `docs/DESIGN.md`, added the milestones to the README, and suggested who the users are and why they do not upload scans (SRS).
 - **How it was checked:** the text was compared with the code and with our measurements.
 - **Approved by:** Sarah
+
+## 7 · 31 December 2026 · QR code
+
+- **Tool:** Claude Code (Claude Opus 5.6)
+- **We asked for:** a QR code on the computer that opens the page on a phone, and changes when the network changes.
+- **The AI did:** wrote `slicer/address.py`, `slicer/web/qr.html` and tests, and added the library `segno`, which draws the code.
+- **How it was checked:** 47 automated tests pass. A separate QR reader read the right address from a picture of the screen. A change of network and a lost connection were simulated, and the page followed them. Sarah scanned the code with her phone and the page opened. Not yet checked with a real change of network.
+- **Approved by:** Sarah

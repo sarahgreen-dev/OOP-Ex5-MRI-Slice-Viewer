@@ -3,7 +3,7 @@
 A server that cuts 2D slices out of a large 3D MRI scan, for several phones at the same time.
 It extends our [Ex1 project](https://github.com/sarahgreen-dev/OOP-Ex1-3D-Volume-Projection).
 
-**Status:** in progress. The server works with the CPU engine and a basic page. OpenCL, CUDA, a QR code and the load test come next.
+**Status:** in progress. The server works with the CPU engine and a basic page. OpenCL, CUDA and the load test come next.
 
 - [Requirements (SRS)](docs/SRS.md)
 - [Design document](docs/DESIGN.md)
@@ -17,7 +17,8 @@ It extends our [Ex1 project](https://github.com/sarahgreen-dev/OOP-Ex1-3D-Volume
 - [x] A real scan larger than 500×500×500
 - [x] A server with a CPU engine, compared with the Ex1 Java engine
 - [x] A client page: position, tilt by dragging, and the slice inside a cube
-- [ ] QR code, and several phones at the same time
+- [x] QR code that opens the page on a phone
+- [ ] Several phones at the same time
 - [ ] OpenCL and CUDA engines
 - [ ] Load test: how many clients the server supports
 - [ ] WebGL mode, and a comparison with the server
@@ -57,6 +58,8 @@ python -m slicer.server
 
 Then open http://localhost:8000 on the same computer. The page shows one slice; choose a direction, move the slider to go through the whole head, and drag on the picture (or use the tilt sliders) for a diagonal slice, up to 45° each way. While the plane moves the server sends a small preview; the full image comes when it stops. A small cube shows where the slice is inside the scan.
 
+To open the page on phones, start the server with `python -m slicer.server --host 0.0.0.0`, open http://localhost:8000/qr on the computer, and scan the code. The phones must be on the same network. If the computer moves to another network, the code changes by itself within a few seconds.
+
 | Option | Meaning |
 | --- | --- |
 | `--volume scan.nrrd` | Another scan, such as `MRHead.nrrd` from Ex1 |
@@ -71,8 +74,10 @@ Then open http://localhost:8000 on the same computer. The page shows one slice; 
 | `slicer/volume.py` | Reads the scan and converts it to gray values 0–255 |
 | `slicer/plane.py` | Checks the plane, with the rules of Ex1 |
 | `slicer/engines.py` | The engine interface, and the CPU engine |
+| `slicer/address.py` | Finds the address for phones, and makes the QR code |
 | `slicer/server.py` | The web server |
 | `slicer/web/index.html` | The client page |
+| `slicer/web/qr.html` | The page with the QR code |
 
 Run the tests with `python -m pytest`.
 

@@ -11,3 +11,11 @@ class PlaneError(Exception):
 
 class EngineError(Exception):
     """The requested engine is not available."""
+
+
+class AddressError(Exception):
+    """There is no address that a phone can open. The reason is a short code for the QR page."""
+
+    def __init__(self, reason, message):
+        super().__init__(message)
+        self.reason = reason
