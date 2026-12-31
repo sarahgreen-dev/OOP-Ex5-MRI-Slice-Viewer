@@ -17,7 +17,7 @@
              cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
   .picture:active { cursor: grabbing; }
   .hint { margin: -8px 0 8px; color: #a5adb5; font-size: 14px; text-align: center; }
-  .picture img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .picture canvas { position: absolute; inset: 0; margin: auto; }
   .picture span { position: absolute; padding: 2px 6px; color: #ffd479; font-size: 14px; }
   .top { top: 0; left: 50%; transform: translateX(-50%); }
   .bottom { bottom: 0; left: 50%; transform: translateX(-50%); }
@@ -41,7 +41,7 @@
     <button data-view="sagittal">מהצד</button>
   </div>
   <div class="picture">
-    <img id="slice" alt="חתך של הסריקה" draggable="false" hidden>
+    <canvas id="slice" role="img" aria-label="חתך של הסריקה" hidden></canvas>
     <span class="top"></span><span class="bottom"></span><span class="left"></span><span class="right"></span>
   </div>
   <div class="hint">גרירה על התמונה מטה את החתך</div>
@@ -262,7 +262,7 @@ function drawCube() {
     path(outline); g.closePath();
     g.fillStyle = "#000"; g.fill();
     const image = $("slice");
-    if (image.naturalWidth) {
+    if (!image.hidden) {
       // The picture is a flat rectangle, so on the screen it only gets moved, turned and slanted.
       g.save();
       g.clip();
@@ -329,13 +329,9 @@ async function loadSlice(current) {
       return;
     }
     const blob = await response.blob();
-    const image = $("slice"), old = image.src;
-    image.src = URL.createObjectURL(blob);
-    await image.decode();
-    if (old) URL.revokeObjectURL(old);
-    // Show real proportions also when the voxels are not cubes.
-    fitImage(across.count * across.mm / (down.count * down.mm));
-    image.hidden = false;
+    const image = await decodeImage(blob);
+    if (current.replaced) return;       // the plane moved while the image was being decoded
+    drawSlice(image, plane, step);
     drawCube();
     $("message").textContent = "";
     const compute = Number(response.headers.get("X-Compute-Ms"));
@@ -356,11 +352,36 @@ async function loadSlice(current) {
   }
 }
 
-function fitImage(ratio) {
-  const image = $("slice"), box = image.parentElement;
+async function decodeImage(blob) {
+  const image = new Image(), url = URL.createObjectURL(blob);
+  try {
+    image.src = url;
+    await image.decode();
+    return image;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+// The new image is drawn only when it is ready, over the old one, so the picture never goes blank.
+function drawSlice(image, { across, down }, step) {
+  const canvas = $("slice"), g = canvas.getContext("2d");
+  canvas.width = across.count; canvas.height = down.count;      // this also clears it to black
+  // A preview pixel covers step x step pixels of the full image. The server samples the first of
+  // them across and the last of them down, so we shift the preview to put it in the same place.
+  const shift = (step - 1) / 2;
+  g.imageSmoothingQuality = "high";
+  g.drawImage(image, -shift, shift, image.naturalWidth * step, image.naturalHeight * step);
+  canvas.hidden = false;
+  fitSlice(across.count * across.mm / (down.count * down.mm));
+}
+
+// Show real proportions also when the voxels are not cubes.
+function fitSlice(ratio) {
+  const canvas = $("slice"), box = canvas.parentElement;
   const width = Math.min(box.clientWidth, box.clientHeight * ratio);
-  image.style.cssText = `object-fit: fill; width: ${width}px; height: ${width / ratio}px; ` +
-    "position: absolute; inset: 0; margin: auto;";
+  canvas.style.width = width + "px";
+  canvas.style.height = width / ratio + "px";
 }
 
 async function start() {

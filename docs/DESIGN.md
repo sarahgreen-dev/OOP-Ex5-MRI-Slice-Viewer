@@ -70,6 +70,7 @@ All of these are our own decisions, unless marked as the lecturer's.
 **Decision.** While the plane moves, the page asks for a smaller image: the longer side is at most about 300 pixels. For a straight slice of the large scan this is every third pixel in every third row, a ninth of the pixels. After 150 ms without movement it asks for the full image.
 
 - The preview is a JPEG: small, but not exact.
+- A new image is drawn only after it is fully decoded, and the preview is placed exactly where the full image will be. This avoids a flicker or a jump when the full image arrives.
 - The full image is a PNG, which keeps every pixel. Only full images are compared with Java.
 
 | Measured on 31 December 2026, CPU engine, large scan | Full image | Preview |
@@ -111,4 +112,5 @@ The pages have no automated tests. The client page was checked in a browser and 
 
 - The CPU engine is slow for full images of the large scan.
 - The connection has no password. Anyone on the same network can open the page while `--host 0.0.0.0` is used.
+- Without a cloud server, the phones must be on the same network as the computer.
 - The server holds one scan at a time.

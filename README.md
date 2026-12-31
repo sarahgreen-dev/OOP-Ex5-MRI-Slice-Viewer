@@ -18,7 +18,7 @@ It extends our [Ex1 project](https://github.com/sarahgreen-dev/OOP-Ex1-3D-Volume
 - [x] A server with a CPU engine, compared with the Ex1 Java engine
 - [x] A client page: position, tilt by dragging, and the slice inside a cube
 - [x] QR code that opens the page on a phone
-- [ ] Several phones at the same time
+- [x] Two phones at the same time, each with its own slice
 - [ ] OpenCL and CUDA engines
 - [ ] Load test: how many clients the server supports
 - [ ] WebGL mode, and a comparison with the server

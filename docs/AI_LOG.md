@@ -61,5 +61,13 @@ Each of us logs her own work. Nerya's entries will be merged into this file at t
 - **Tool:** Claude Code (Claude Opus 5.6)
 - **We asked for:** a QR code on the computer that opens the page on a phone, and changes when the network changes.
 - **The AI did:** wrote `slicer/address.py`, `slicer/web/qr.html` and tests, and added the library `segno`, which draws the code.
-- **How it was checked:** 47 automated tests pass. A separate QR reader read the right address from a picture of the screen. A change of network and a lost connection were simulated, and the page followed them. Sarah scanned the code with her phone and the page opened. Not yet checked with a real change of network.
+- **How it was checked:** 47 automated tests pass. A separate QR reader read the right address from a picture of the screen. A change of network and a lost connection were simulated, and the page followed them. Sarah scanned the code with her phone and the page opened. Sarah later moved the computer to a phone hotspot, and the page opened there too. She also used two phones at the same time, each with its own slice.
+- **Approved by:** Sarah
+
+## 8 · 31 December 2026 · Flicker when the movement stops
+
+- **Tool:** Claude Code (Claude Opus 5.6)
+- **The problem:** Sarah saw a short flicker on her phone just before the full image appears.
+- **The AI did:** changed the page to draw an image only after it is decoded, and moved the preview by about one voxel so that it lies exactly under the full image.
+- **How it was checked:** in a browser, the preview and the full image now line up on three slices, straight and tilted. Sarah then checked on her phone that the flicker is gone.
 - **Approved by:** Sarah
