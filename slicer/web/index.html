@@ -25,8 +25,8 @@
   .right { right: 0; top: 50%; transform: translateY(-50%); }
   label { display: flex; justify-content: space-between; }
   input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: #ffd479; direction: ltr; }
-  .tilts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
-  .views.small { margin-top: 4px; }
+  .controls { display: grid; grid-template-columns: 1fr 150px; gap: 16px; }
+  #cube { display: block; width: 150px; height: 156px; }
   #message { min-height: 24px; color: #ff9e8f; }
   footer { color: #a5adb5; font-size: 14px; }
 </style>
@@ -44,19 +44,20 @@
     <span class="top"></span><span class="bottom"></span><span class="left"></span><span class="right"></span>
   </div>
   <div class="hint">גרירה על התמונה מטה את החתך</div>
-  <label for="position"><span>מיקום החתך</span><output id="place" dir="ltr"></output></label>
-  <input type="range" id="position" min="0" value="0" disabled>
-  <div class="tilts">
+  <div class="controls">
     <div>
+      <label for="position"><span>מיקום החתך</span><output id="place" dir="ltr"></output></label>
+      <input type="range" id="position" min="0" value="0" disabled>
       <label for="tiltDown"><span>הטיה ↕</span><output id="tiltDownText" dir="ltr"></output></label>
       <input type="range" id="tiltDown" aria-label="הטיה למעלה ולמטה" min="-45" max="45" value="0" disabled>
-    </div>
-    <div>
       <label for="tiltAcross"><span>הטיה ↔</span><output id="tiltAcrossText" dir="ltr"></output></label>
       <input type="range" id="tiltAcross" aria-label="הטיה לצדדים" min="-45" max="45" value="0" disabled>
     </div>
+    <div>
+      <canvas id="cube" role="img" aria-label="מקום החתך בתוך הסריקה"></canvas>
+      <div class="views"><button id="straight">יישור החתך</button></div>
+    </div>
   </div>
-  <div class="views small"><button id="straight">יישור החתך</button></div>
   <div id="message" role="status">טוען…</div>
   <footer>
     <div id="details"></div>
@@ -119,7 +120,7 @@ function currentPlane() {
     axes.forEach((a, i) => perMm[a.axis] = direction[i] * a.sign / a.mm);
     const mm = 1 / Math.hypot(...perMm);
     const cover = axes.reduce((sum, a, i) => sum + Math.abs(direction[i]) * a.size * a.mm, 0);
-    return { step: perMm.map(n => n * mm), mm, count: Math.max(1, Math.round(cover / mm)) };
+    return { direction, step: perMm.map(n => n * mm), mm, count: Math.max(1, Math.round(cover / mm)) };
   };
   return { across: line(across), down: line(down), through: line(through) };
 }
@@ -189,6 +190,99 @@ function showSliders() {
   $("position").value = offset / mm + (count - 1) / 2;
   $("place").textContent = `${Number($("position").value) + 1} / ${count}`;
   for (const id of ["tiltDown", "tiltAcross"]) $(id + "Text").textContent = $(id).value + "°";
+  drawCube();
+}
+
+// The cube is the whole scan, seen from the front, a little from the left and from above.
+// Points are in mm from the middle of the scan, as [right, front, top].
+const SIDE = 40 * Math.PI / 180, ABOVE = 20 * Math.PI / 180;
+const SCREEN_X = [-Math.cos(SIDE), -Math.sin(SIDE), 0];
+const SCREEN_Y = [-Math.sin(SIDE) * Math.sin(ABOVE), Math.cos(SIDE) * Math.sin(ABOVE), -Math.cos(ABOVE)];
+const TO_VIEWER = [-Math.sin(SIDE) * Math.cos(ABOVE), Math.cos(SIDE) * Math.cos(ABOVE), Math.sin(ABOVE)];
+const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+
+// The 12 edges of the box, as pairs of corners.
+function boxEdges(half) {
+  const edges = [];
+  for (let axis = 0; axis < 3; axis++)
+    for (const s of [-1, 1]) for (const t of [-1, 1]) {
+      const from = [], to = [];
+      from[axis] = -half[axis]; to[axis] = half[axis];
+      from[(axis + 1) % 3] = to[(axis + 1) % 3] = s * half[(axis + 1) % 3];
+      from[(axis + 2) % 3] = to[(axis + 2) % 3] = t * half[(axis + 2) % 3];
+      edges.push([from, to]);
+    }
+  return edges;
+}
+
+// Where the plane meets the edges of the box: the corners of the visible part of the slice.
+function cutBox(edges, { across, down, through }) {
+  const points = [];
+  for (const [from, to] of edges) {
+    const a = dot(from, through.direction) - offset, b = dot(to, through.direction) - offset;
+    if (a * b <= 0 && a !== b) points.push(from.map((n, i) => n + (to[i] - n) * a / (a - b)));
+  }
+  if (!points.length) return points;
+  const middle = [0, 1, 2].map(i => points.reduce((sum, p) => sum + p[i], 0) / points.length);
+  const angle = p => {
+    const d = p.map((n, i) => n - middle[i]);
+    return Math.atan2(dot(d, down.direction), dot(d, across.direction));
+  };
+  return points.sort((p, q) => angle(p) - angle(q));
+}
+
+function drawCube() {
+  const canvas = $("cube"), g = canvas.getContext("2d"), plane = currentPlane();
+  const width = canvas.clientWidth, height = canvas.clientHeight, sharp = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * sharp); canvas.height = Math.round(height * sharp);
+
+  const half = [RIGHT, FRONT, TOP].map(i => { const a = voxelAxis(i); return a.size * a.mm / 2; });
+  const reach = direction => direction.reduce((sum, n, i) => sum + Math.abs(n) * half[i], 0);
+  const scale = Math.min((width - 4) / 2 / reach(SCREEN_X), (height - 40) / 2 / reach(SCREEN_Y));
+  const screen = p => [width / 2 + dot(p, SCREEN_X) * scale, height / 2 + dot(p, SCREEN_Y) * scale];
+  const path = points => { g.beginPath(); for (const p of points) g.lineTo(...screen(p)); };
+
+  const edges = boxEdges(half);
+  // The corner farthest from the viewer. Its three edges are behind the slice.
+  const far = half.map((n, i) => TO_VIEWER[i] > 0 ? -n : n);
+  const hidden = ([from, to]) => [from, to].some(p => p.every((n, i) => n === far[i]));
+  const drawEdges = (list, color) => {
+    g.strokeStyle = color;
+    for (const edge of list) { path(edge); g.stroke(); }
+  };
+
+  g.setTransform(sharp, 0, 0, sharp, 0, 0);
+  g.lineJoin = "round";
+  drawEdges(edges.filter(hidden), "#4a525a");
+
+  const outline = cutBox(edges, plane);
+  if (outline.length > 2) {
+    path(outline); g.closePath();
+    g.fillStyle = "#000"; g.fill();
+    const image = $("slice");
+    if (image.naturalWidth) {
+      // The picture is a flat rectangle, so on the screen it only gets moved, turned and slanted.
+      g.save();
+      g.clip();
+      const { across, down, through } = plane;
+      const right = across.direction.map(n => n * across.count * across.mm);
+      const bottom = down.direction.map(n => n * down.count * down.mm);
+      const corner = add(add(through.direction.map(n => n * offset), right, -0.5), bottom, -0.5);
+      const o = screen(corner), x = screen(add(corner, right, 1)), y = screen(add(corner, bottom, 1));
+      g.transform(x[0] - o[0], x[1] - o[1], y[0] - o[0], y[1] - o[1], o[0], o[1]);
+      g.drawImage(image, 0, 0, 1, 1);
+      g.restore();
+    }
+    path(outline); g.closePath();
+    g.lineWidth = 2; g.strokeStyle = "#ffd479"; g.stroke(); g.lineWidth = 1;
+  }
+  drawEdges(edges.filter(edge => !hidden(edge)), "#a5adb5");
+
+  g.fillStyle = "#e8eaed"; g.font = "12px system-ui, sans-serif"; g.textAlign = "center";
+  const write = (text, p, dy) => { const [x, y] = screen(p); g.fillText(text, x, y + dy); };
+  write("למעלה", [0, 0, half[TOP]], -reach(SCREEN_Y) * scale + half[TOP] * Math.cos(ABOVE) * scale - 6);
+  write("קדימה", [half[RIGHT] * 0.2, half[FRONT], -half[TOP]], 16);
+  write("שמאל", [-half[RIGHT], -half[FRONT] * 0.2, -half[TOP]], 16);
 }
 
 function update() {
@@ -240,6 +334,7 @@ async function loadSlice(current) {
     // Show real proportions also when the voxels are not cubes.
     fitImage(across.count * across.mm / (down.count * down.mm));
     image.hidden = false;
+    drawCube();
     $("message").textContent = "";
     const compute = Number(response.headers.get("X-Compute-Ms"));
     const times = `חישוב ${compute.toFixed(0)} מ"ש · סה"כ ${(performance.now() - start).toFixed(0)} מ"ש · ` +

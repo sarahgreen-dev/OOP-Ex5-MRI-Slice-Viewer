@@ -37,5 +37,13 @@ Each of us logs her own work. Nerya's entries will be merged into this file at t
 - **Tool:** Claude Code (Claude Opus 5.6)
 - **The problem:** Sarah opened the page on a real phone and saw it jump between images (148 ms to compute, 307 ms in total).
 - **The AI did:** suggested and wrote a small preview while the plane moves, and the full image when it stops. Sarah suggested going below half size, so the longer side of the preview is at most 300 pixels.
-- **How it was checked:** 42 automated tests pass. In a browser on the server's computer, the page went from 4–8 to about 57 images per second. Not yet checked again on the phone.
+- **How it was checked:** 42 automated tests pass. In a browser on the server's computer, the page went from 4–8 to about 57 images per second. Sarah then checked it on her phone and was happy with it: 10 ms to compute and 28 ms in total while moving.
+- **Approved by:** Sarah
+
+## 5 · 31 December 2026 · The plane inside a cube
+
+- **Tool:** Claude Code (Claude Opus 5.6)
+- **We asked for:** a drawing that shows where the slice is inside the scan.
+- **The AI did:** wrote the cube in `slicer/web/index.html`. The phone draws it; the server does no extra work.
+- **How it was checked:** for 1200 random planes on both scan shapes, the corners of the drawn plane were on the plane that is sent to the server and inside the box. The page still shows about 55 images per second in a browser on the server's computer. Sarah then opened it on her phone.
 - **Approved by:** Sarah

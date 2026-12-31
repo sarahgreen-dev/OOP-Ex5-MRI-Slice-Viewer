@@ -3,7 +3,7 @@
 A server that cuts 2D slices out of a large 3D MRI scan, for several phones at the same time.
 It extends our [Ex1 project](https://github.com/sarahgreen-dev/OOP-Ex1-3D-Volume-Projection).
 
-**Status:** in progress. The server works with the CPU engine and a basic page. OpenCL, CUDA, showing the plane inside a cube and the load test come next.
+**Status:** in progress. The server works with the CPU engine and a basic page. OpenCL, CUDA, a QR code and the load test come next.
 
 - [Requirements (SRS)](docs/SRS.md)
 - [AI usage log](docs/AI_LOG.md)
@@ -41,7 +41,7 @@ python -m pip install -r requirements.txt
 python -m slicer.server
 ```
 
-Then open http://localhost:8000 on the same computer. The page shows one slice; choose a direction, move the slider to go through the whole head, and drag on the picture (or use the tilt sliders) for a diagonal slice, up to 45° each way. While the plane moves the server sends a small preview; the full image comes when it stops.
+Then open http://localhost:8000 on the same computer. The page shows one slice; choose a direction, move the slider to go through the whole head, and drag on the picture (or use the tilt sliders) for a diagonal slice, up to 45° each way. While the plane moves the server sends a small preview; the full image comes when it stops. A small cube shows where the slice is inside the scan.
 
 | Option | Meaning |
 | --- | --- |
