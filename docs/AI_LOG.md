@@ -1,7 +1,8 @@
 # AI usage log
 
 The course asks us to state where we used AI. We add an entry for every step.
-"Checked by us" is filled in by a team member, only after actually reading the result.
+"Approved by" names who read and approved the result; one of us is enough.
+Each of us logs her own work. Nerya's entries will be merged into this file at the end.
 
 ## 1 · 31 December 2026 · SRS
 
@@ -9,5 +10,14 @@ The course asks us to state where we used AI. We add an entry for every step.
 - **We asked for:** a short SRS based on our requirements: R1–R10, edge cases and what is out of scope.
 - **The AI did:** read our requirements and the Ex1 code and SRS, then wrote the first draft of `docs/SRS.md` and this log. No code was written.
 - **Decisions suggested by the AI, for us to approve:** the details of the "Expected behaviour" column in section 5. Mainly: no silent switch to another engine when CUDA is missing, the server refuses to start on a bad file, and the page tries to reconnect by itself.
-- **Checked by us:** Sarah approved the commit, with the change below. Nerya: not yet
+- **Approved by:** Sarah, with the change below
 - **Changed after our review:** the AI's draft stretched the scan into a 500×500×500 cube, which would change the shape of the head. Sarah rejected this, and it was removed from the SRS.
+
+## 2 · 31 December 2026 · Large scan
+
+- **Tool:** Claude Code (Claude Opus 5.6)
+- **We asked for:** a real scan of at least 500 voxels on every axis, a script that downloads and converts it, and a check that the head is not flipped or distorted.
+- **The AI did:** found the scan and checked its source and licence, wrote `scripts/get_brain_scan.py` and `scripts/preview_scan.py`, and wrote the README.
+- **How it was checked:** the SHA-256 checksum matches; six voxels are equal in the original file and in the Ex1 Java reader; three slices were drawn.
+- **Our decision:** Sarah chose a real scan instead of the enlarged one that the AI recommended.
+- **Approved by:** Sarah

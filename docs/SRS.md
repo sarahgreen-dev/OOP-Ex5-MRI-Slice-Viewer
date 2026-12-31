@@ -84,7 +84,7 @@ CUDA results are published only if they were measured on a real NVIDIA card.
 ## 7. Test data
 
 - `MRHead.nrrd` from Ex1: 256×256×130, signed 16-bit, gzip.
-- A large volume, at least 500 voxels on every axis, for the size and speed tests. Which one is still open (section 9). If it is an enlarged scan, the README will say so: enlarging adds no medical detail.
+- `brain_250um.nrrd`: a real MRI of a human head, 640×880×880, unsigned 8-bit, 0.25 mm on every axis. It takes 496 MB in memory and is used for the size and speed tests. Source and credit are in the README.
 - Tiny artificial volumes with known values, so the expected slice can be worked out by hand.
 
 Large volumes are not stored in Git, only the script that creates or prepares them.
@@ -100,5 +100,4 @@ Large volumes are not stored in Git, only the script that creates or prepares th
 ## 9. Open questions
 
 1. Which NVIDIA machine will run the CUDA engine?
-2. Which large volume do we test on: `MRHead.nrrd` enlarged with its real proportions, or a real large scan?
-3. What are the terms of use of `MRHead.nrrd`, and how should it be credited?
+2. What are the terms of use of `MRHead.nrrd`, and how should it be credited?
