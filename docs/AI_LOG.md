@@ -47,3 +47,11 @@ Each of us logs her own work. Nerya's entries will be merged into this file at t
 - **The AI did:** wrote the cube in `slicer/web/index.html`. The phone draws it; the server does no extra work.
 - **How it was checked:** for 1200 random planes on both scan shapes, the corners of the drawn plane were on the plane that is sent to the server and inside the box. The page still shows about 55 images per second in a browser on the server's computer. Sarah then opened it on her phone.
 - **Approved by:** Sarah
+
+## 6 · 31 December 2026 · Design document
+
+- **Tool:** Claude Code (Claude Opus 5.6)
+- **We asked for:** the documents we also had in earlier assignments, and an answer to "who is this for?" and "do users upload scans?".
+- **The AI did:** wrote `docs/DESIGN.md`, added the milestones to the README, and suggested who the users are and why they do not upload scans (SRS).
+- **How it was checked:** the text was compared with the code and with our measurements.
+- **Approved by:** Sarah

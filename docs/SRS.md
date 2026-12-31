@@ -7,6 +7,15 @@ Here a server does the cutting, and several phones use it at the same time.
 
 **\[L\]** = asked for by the lecturer. **\[D\]** = our own design decision.
 
+## Who it is for \[D\]
+
+- **Students and teachers** who want to look inside a head from any angle, on their own phone, without installing a program or downloading a large scan.
+- **In the course demo:** the lecturer and the class. They join with a QR code, and each one cuts the same scan with their own plane.
+
+It is not for doctors or patients, and not for medical decisions.
+
+**The scans are chosen by us; users do not upload their own.** A person's MRI is private medical information, and our server has no accounts and no protection for it. A large scan also takes hundreds of MB to send and to keep in memory.
+
 ## 1. Terms
 
 | Term | Meaning |
@@ -43,6 +52,8 @@ R1–R8 are the core. R9–R10 start only after R1–R7 work.
 | R8 | Clear error messages \[D\] | No blank screen in any case of section 5 |
 | R9 | A WebGL2 mode in the same page, at least for `MRHead.nrrd` \[D\] | The same plane gives the same image in both modes |
 | R10 | A server / WebGL comparison \[D\] | A table: time to first slice, response time, data downloaded, memory |
+
+An extra, after R1–R7: choosing between a few scans in the page. We start with the two we already have, `MRHead.nrrd` and the large scan. \[D\]
 
 ## 4. Rules for computing a slice
 
@@ -96,6 +107,7 @@ Large volumes are not stored in Git, only the script that creates or prepares th
 - Medical use. The page will say: "For demonstration only, not for medical use".
 - A permanent cloud service, user accounts and a database.
 - Interpolation and 3D surface reconstruction.
+- Uploading scans by users.
 
 ## 9. Open questions
 

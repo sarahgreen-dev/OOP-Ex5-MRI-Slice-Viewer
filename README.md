@@ -6,7 +6,21 @@ It extends our [Ex1 project](https://github.com/sarahgreen-dev/OOP-Ex1-3D-Volume
 **Status:** in progress. The server works with the CPU engine and a basic page. OpenCL, CUDA, a QR code and the load test come next.
 
 - [Requirements (SRS)](docs/SRS.md)
+- [Design document](docs/DESIGN.md)
 - [AI usage log](docs/AI_LOG.md)
+
+**Who it is for:** students and teachers who want to look inside a head from any angle, on their own phone, without downloading the scan.
+
+## Milestones
+
+- [x] Requirements (SRS)
+- [x] A real scan larger than 500×500×500
+- [x] A server with a CPU engine, compared with the Ex1 Java engine
+- [x] A client page: position, tilt by dragging, and the slice inside a cube
+- [ ] QR code, and several phones at the same time
+- [ ] OpenCL and CUDA engines
+- [ ] Load test: how many clients the server supports
+- [ ] WebGL mode, and a comparison with the server
 
 For demonstration only, not for medical use.
 
