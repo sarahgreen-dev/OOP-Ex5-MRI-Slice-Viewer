@@ -71,3 +71,12 @@ Each of us logs her own work. Nerya's entries will be merged into this file at t
 - **The AI did:** changed the page to draw an image only after it is decoded, and moved the preview by about one voxel so that it lies exactly under the full image.
 - **How it was checked:** in a browser, the preview and the full image now line up on three slices, straight and tilted. Sarah then checked on her phone that the flicker is gone.
 - **Approved by:** Sarah
+
+## 9 · 31 December 2026 · OpenCL engine
+
+- **Tool:** Claude Code (Claude Opus 5.6)
+- **We asked for:** an engine that computes on the graphics card that Sarah's laptop already has.
+- **The AI did:** wrote `slicer/opencl_engine.py`, its tests and `scripts/compare_engines.py`.
+- **How it was checked:** 53 automated tests pass. On the large scan at least 99.92% of the pixels are equal to the CPU engine, and all of them on the valid planes of `planes.csv`. The page was checked in a browser. On Sarah's phone, computing took 1 ms while moving and 10 ms when stopped.
+- **Also:** the AI rewrote the README with step-by-step instructions, as Sarah asked.
+- **Approved by:** Sarah

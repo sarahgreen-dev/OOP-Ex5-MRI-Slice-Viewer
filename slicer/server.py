@@ -49,6 +49,7 @@ def create_app(volume, engine, open_to_network=False):
             "directions": volume.directions,
             "memoryBytes": volume.gray.nbytes,
             "engine": engine.name,
+            "device": engine.device,
         })
 
     async def slice_image(request):
@@ -103,7 +104,7 @@ def main():
         sys.exit(f"The server did not start. {error}")
     print("Sizes:", " x ".join(map(str, volume.sizes)))
     print(f"Memory: {volume.gray.nbytes / 1e6:.0f} MB")
-    print("Engine:", engine.name, flush=True)
+    print("Engine:", engine.name, engine.device, flush=True)
     print(f"QR code for phones: http://localhost:{args.port}/qr", flush=True)
     open_to_network = not is_this_computer(args.host)
     web.run_app(create_app(volume, engine, open_to_network), host=args.host, port=args.port)

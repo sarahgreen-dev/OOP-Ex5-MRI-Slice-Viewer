@@ -105,7 +105,7 @@ Large volumes are not stored in Git, only the script that creates or prepares th
 ## 8. Out of scope
 
 - Medical use. The page will say: "For demonstration only, not for medical use".
-- A permanent cloud service, user accounts and a database.
+- A permanent cloud service, user accounts and a database. The [design document](DESIGN.md) describes the options.
 - Interpolation and 3D surface reconstruction.
 - Uploading scans by users.
 

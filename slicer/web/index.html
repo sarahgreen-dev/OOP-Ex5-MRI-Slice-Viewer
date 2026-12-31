@@ -339,7 +339,7 @@ async function loadSlice(current) {
       `${Math.round(blob.size / 1000)}KB`;
     if (preview) previewTime = times;
     $("details").textContent = `${info.name} · ${info.sizes.join("×")} · ` +
-      `${Math.round(info.memoryBytes / 1e6)}MB בשרת · מנוע: ${info.engine}`;
+      `${Math.round(info.memoryBytes / 1e6)}MB בשרת · מנוע: ${info.engine} ${info.device}`;
     $("previewTime").textContent = "בתנועה: " + previewTime;
     if (!preview) $("fullTime").textContent = "בעצירה: " + times;
   } catch {

@@ -9,6 +9,7 @@ from slicer.plane import TINY
 
 class SliceEngine(ABC):
     name = ""
+    device = ""         # the graphics card, if the engine uses one
 
     @abstractmethod
     def __init__(self, volume):
@@ -73,7 +74,12 @@ def _walk(start, direction, count):
     return np.add.accumulate(points, axis=1)[:, 1:]
 
 
-ENGINES = {CpuEngine.name: CpuEngine}       # OpenCL and CUDA will be added here
+def _opencl(volume):
+    from slicer.opencl_engine import OpenClEngine       # loaded only when it is chosen
+    return OpenClEngine(volume)
+
+
+ENGINES = {"cpu": CpuEngine, "opencl": _opencl}         # CUDA will be added here
 
 
 def create_engine(name, volume):
