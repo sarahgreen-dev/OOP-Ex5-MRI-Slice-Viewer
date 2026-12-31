@@ -101,7 +101,16 @@ Measured on 31 December 2026 with `scripts/compare_engines.py`, 20 repeats, larg
 | Tilted 30° | 880×881 | 92.4 ms | 4.4 ms | 99.92% |
 | Tilted 45° | 880×880 | 86.8 ms | 4.0 ms | 100% |
 
-On a phone over home Wi-Fi, single readings: 1 ms computing and 13 ms in total for the preview, 10 ms and 113 ms for the full image. With the CPU engine these were 10 and 28 ms, and 127–148 and 221–307 ms. Now most of the time is making the image file, sending it and showing it.
+On a phone over home Wi-Fi (single readings from the page, not averages):
+
+| | CPU engine | OpenCL engine |
+| --- | --- | --- |
+| Moving, computing | 10 ms | 1 ms |
+| Moving, total | 28 ms | 13 ms |
+| Stopped, computing | 127–148 ms | 10 ms |
+| Stopped, total | 221–307 ms | 113 ms |
+
+**What we learn from it.** With OpenCL, computing is only 10 of the 113 ms. The rest is making the image file, sending it and showing it. So for one user, an even faster engine such as CUDA will probably not feel much faster. We expect its advantage to show with many clients at the same time, and the load test will check this.
 
 The four valid planes of `planes.csv` on `MRHead.nrrd` are also 100% identical. Our CPU engine is slow (section 5), so this table does not show how a graphics card compares with a fast CPU program such as the Java engine.
 
