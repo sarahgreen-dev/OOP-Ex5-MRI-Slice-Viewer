@@ -3,7 +3,7 @@
 A server that cuts 2D slices out of a large 3D MRI scan, for several phones at the same time.
 It extends our [Ex1 project](https://github.com/sarahgreen-dev/OOP-Ex1-3D-Volume-Projection).
 
-**Status:** in progress. The server works with a CPU engine and an OpenCL engine. CUDA and the load test come next.
+**Status:** in progress. The server works with a CPU engine and an OpenCL engine. CUDA comes next.
 
 - [Requirements (SRS)](docs/SRS.md)
 - [Design document](docs/DESIGN.md)
@@ -36,7 +36,8 @@ The milestones below show which parts already work.
 - [x] Two phones at the same time, each with its own slice
 - [x] OpenCL engine
 - [ ] CUDA engine
-- [ ] Load test: how many clients the server supports
+- [x] Load test with the CPU and OpenCL engines
+- [ ] Load test with the CUDA engine
 - [ ] WebGL mode, and a comparison with the server
 
 For demonstration only, not for medical use.

@@ -81,7 +81,33 @@ With OpenCL, computing is only 10 of the 113 ms. The rest is making the image fi
 
 ## 4. Load test
 
-How many clients the server supports: Not measured yet. The graph will be added here.
+**On Computer A, while the plane moves, the server supports 20 clients with the CPU engine and 50 with OpenCL.**
+
+"Supported" means that in every run, even the slowest client got at least 10 images per second. We tried only the numbers in the table, so the exact limit is between 20 and 50 for the CPU engine, and between 50 and 80 for OpenCL.
+
+![Load test graph: images per second for the slowest client, from 1 to 100 clients](load_test.svg)
+
+Images per second for the slowest client, median of 5 runs, and the lowest run in brackets:
+
+| Clients | CPU | OpenCL | CUDA |
+| --- | --- | --- | --- |
+| 1 | 233 (129) | 387 (299) | Not measured yet |
+| 5 | 60 (47) | 125 (107) | Not measured yet |
+| 10 | 27 (23) | 55 (35) | Not measured yet |
+| 15 | 18 (17) | 38 (28) | Not measured yet |
+| 20 | 12.8 (11.6) | 30 (26) | Not measured yet |
+| 50 | 5.6 (4.4) | 12.4 (11.4) | Not measured yet |
+| 80 | 3.2 (2.6) | 7.8 (7.6) | Not measured yet |
+| 100 | 2.8 (1.6) | 7.4 (5.8) | Not measured yet |
+
+**How:** 1 January 2027, large scan, previews of a tilted plane, 5 seconds for each number of clients, connected to power. To repeat, start the server and run `python scripts/load_test.py --clients 1 5 10 15 20 50 80 100 --repeat 5`.
+
+**Limits:**
+
+- The simulated clients ran on the same computer as the server. They did not use Wi-Fi, and they also used some of its processor.
+- The first OpenCL run was faster than the other four: it still gave 11.2 images per second with 100 clients. We did not check why.
+- We started again after a first try, because another program was closed in the middle of it. In that try, the CPU engine supported only 10 clients.
+- Full images are slower. In a short try, one client with the CPU engine got about 7 full images per second.
 
 ## 5. Server compared with WebGL
 

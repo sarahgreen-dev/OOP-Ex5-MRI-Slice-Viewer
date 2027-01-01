@@ -97,3 +97,12 @@ Each of us logs her own work. Nerya's entries will be merged into this file at t
 - **How it was checked:** on all five planes the Java image and our CPU image had the same checksum. The comparison was run twice, and both results are shown.
 - **Result:** Java was faster than OpenCL on this computer in most slices.
 - **Approved by:** Sarah
+
+## 12 · 1 January 2027 · Load test
+
+- **Tool:** Claude Code (Claude Opus 5.6)
+- **We asked for:** simulated clients, and a graph that shows how many clients the server supports.
+- **The AI did:** wrote `scripts/load_test.py` and `scripts/plot_load_test.py`, and measured the CPU and OpenCL engines.
+- **How it was checked:** the simulated slices really show the head and move, and a stopped server gives a clear message. Each engine was measured in 5 runs, and we count only what worked in all of them.
+- **Problem we found:** in the first try, another program was closed in the middle and the numbers jumped. We measured again with the same rule, and we mention both tries in the results.
+- **Approved by:** Sarah

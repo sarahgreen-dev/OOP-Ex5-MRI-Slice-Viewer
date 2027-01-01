@@ -1,16 +1,19 @@
 """How many clients can the server support? Simulated clients ask for slices at the same time.
 
-Usage:  python scripts/load_test.py [--url http://localhost:8000] [--clients 1 5] [--seconds 5] [--full]
+Usage:  python scripts/load_test.py [--url http://localhost:8000] [--clients 1 5 10] [--seconds 5]
+                                    [--repeat 3] [--full] [--save results.csv]
 
 Start the server first. Every client works like the page while the user drags: it asks for a small
-preview, waits for it, and then asks for the next position. --full asks for full images instead.
+preview, waits for it, and then asks for the next position. --full asks for full images instead. --save adds the results to a CSV file, for plot_load_test.py.
 """
 import argparse
 import asyncio
+import csv
 import math
 import statistics
 import sys
 import time
+from pathlib import Path
 
 import aiohttp
 
@@ -18,6 +21,7 @@ WARM_UP = 1             # seconds before the measurement starts
 TARGET = 10             # images per second that every client should get (SRS, section 6)
 PREVIEW_PIXELS = 300    # the longer side of a preview, as in the page
 ANGLE = math.radians(30)
+COLUMNS = ["engine", "device", "image", "run", "clients", "images_per_second", "slowest_client", "wait_ms", "worst_wait_ms"]
 
 
 def moving_plane(sizes, position):
@@ -55,8 +59,10 @@ async def measure(session, sizes, step, count, seconds):
 async def main():
     parser = argparse.ArgumentParser(description="Load test for the slice server")
     parser.add_argument("--url", default="http://localhost:8000")
-    parser.add_argument("--clients", type=int, nargs="+", default=[1, 5])
+    parser.add_argument("--clients", type=int, nargs="+", default=[1, 5, 10, 20, 50, 100])
     parser.add_argument("--seconds", type=float, default=5)
+    parser.add_argument("--repeat", type=int, default=3)
+    parser.add_argument("--save", type=Path, metavar="CSV")
     parser.add_argument("--full", action="store_true", help="full images instead of previews")
     args = parser.parse_args()
 
@@ -68,16 +74,38 @@ async def main():
         print("Engine:", info["engine"], info["device"])
         print("Scan:", info["name"], "x".join(map(str, info["sizes"])), "| image:", "full" if args.full else "preview",
               f"| {args.seconds:g} seconds for each row")
-        print("clients  images/s, all  images/s, slowest client  wait, median ms  wait, worst 5% ms  supported")
-        for count in args.clients:
-            results = await measure(session, info["sizes"], step, count, args.seconds)
-            waits = sorted(wait for waits in results for wait in waits)
-            if not waits:
-                print(f"{count:>7}  no image arrived in time")
-                continue
-            slowest = min(map(len, results)) / args.seconds
-            print(f"{count:>7}{len(waits) / args.seconds:>15.1f}{slowest:>26.1f}{statistics.median(waits):>17.0f}"
-                  f"{waits[int(len(waits) * 0.95)]:>19.0f}  {'yes' if slowest >= TARGET else 'no'}", flush=True)
+        rows = []
+        print("run  clients  images/s, all  images/s, slowest client  wait, median ms  wait, worst 5% ms  supported")
+        for run in range(1, args.repeat + 1):       # all the counts, and then all of them again
+            for count in args.clients:
+                results = await measure(session, info["sizes"], step, count, args.seconds)
+                waits = sorted(wait for waits in results for wait in waits) or [math.inf]
+                total = sum(map(len, results)) / args.seconds
+                slowest = min(map(len, results)) / args.seconds
+                median, worst = statistics.median(waits), waits[int(len(waits) * 0.95)]
+                print(f"{run:>3}{count:>9}{total:>15.1f}{slowest:>26.1f}{median:>17.0f}{worst:>19.0f}"
+                      f"  {'yes' if slowest >= TARGET else 'no'}", flush=True)
+                rows.append([info["engine"], info["device"], "full" if args.full else "preview", run, count,
+                             round(total, 1), round(slowest, 1), round(median, 1), round(worst, 1)])
+    print(conclusion(rows))
+    if args.save:
+        new = not args.save.exists()
+        with args.save.open("a", newline="", encoding="utf-8") as file:
+            writer = csv.writer(file)
+            if new:
+                writer.writerow(COLUMNS)
+            writer.writerows(rows)
+
+
+def conclusion(rows):
+    """Supported = in every run, every client got the target. We stop at the first count that failed."""
+    supported = 0
+    counts = sorted({row[4] for row in rows})
+    for count in counts:
+        if min(row[6] for row in rows if row[4] == count) < TARGET:
+            return f"Supported clients: {supported} (with {count}, some got fewer than {TARGET} images per second)"
+        supported = count
+    return f"Supported clients: at least {supported}, the largest number we tried"
 
 
 if __name__ == "__main__":

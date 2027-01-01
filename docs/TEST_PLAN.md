@@ -2,7 +2,7 @@
 
 What we test, how, and what already passed. The requirements R1–R10 are in the [SRS](SRS.md), and the measured numbers are in [RESULTS](RESULTS.md).
 
-**Status:** *Passed*, *Failed* or *Not tested yet*. Updated 31 December 2026.
+**Status:** *Passed*, *Failed* or *Not tested yet*. Updated 1 January 2027.
 
 ## Automated tests
 
@@ -38,7 +38,7 @@ Run them with `python -m pytest`. There are 53 tests. Those that need a graphics
 
 | What | How | Success | Req. | Status |
 | --- | --- | --- | --- | --- |
-| Load test | 1, 5, 10, 20, 50 and more simulated clients | A graph, and the largest number of clients that still get 10 slices per second each | R6 | Not tested yet |
+| Load test | 1, 5, 10, 20, 50 and more simulated clients | A graph, and the largest number of clients that still get 10 slices per second each | R6 | Passed for CPU and OpenCL; CUDA not tested yet |
 | WebGL mode | The same plane in both modes | The same image | R9 | Not tested yet |
 | Server against WebGL | Measure both modes on the same phone and scan | A complete table | R10 | Not tested yet |
 
